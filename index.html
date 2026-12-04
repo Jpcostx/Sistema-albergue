@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Albergue — Entrar</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="logo" aria-hidden="true">🛏️</div>
+    <h1>Albergue</h1>
+    <p id="subtitulo">Entre para gerenciar camas e reservas.</p>
+
+    <div class="abas" style="padding:0; margin-bottom:18px">
+      <button type="button" class="aba ativa" id="tab-entrar">Entrar</button>
+      <button type="button" class="aba" id="tab-registrar">Criar conta</button>
+    </div>
+
+    <div class="erro-form" id="erro" role="alert" hidden></div>
+
+    <!-- Formulário de Login -->
+    <form id="form-login" autocomplete="on">
+      <div class="campo">
+        <label for="login">Login</label>
+        <input type="text" id="login" name="login" autocomplete="username" required autofocus>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+      </div>
+      <button class="btn primario" id="btn-entrar" style="width:100%" type="submit">Entrar</button>
+    </form>
+
+    <!-- Formulário de Cadastro -->
+    <form id="form-registrar" autocomplete="off" hidden>
+      <div class="campo">
+        <label for="reg-nome">Nome completo</label>
+        <input type="text" id="reg-nome" name="nome" maxlength="100" required>
+      </div>
+      <div class="campo">
+        <label for="reg-login">Login</label>
+        <input type="text" id="reg-login" name="login" maxlength="60" required>
+      </div>
+      <div class="campo">
+        <label for="reg-senha">Senha (mínimo 4 caracteres)</label>
+        <input type="password" id="reg-senha" name="senha" minlength="4" required>
+      </div>
+      <button class="btn primario" id="btn-registrar" style="width:100%" type="submit">Cadastrar e entrar</button>
+    </form>
+  </div>
+
+  <script src="assets/api.js"></script>
+  <script>
+    const formLogin = document.getElementById('form-login');
+    const formRegistrar = document.getElementById('form-registrar');
+    const tabEntrar = document.getElementById('tab-entrar');
+    const tabRegistrar = document.getElementById('tab-registrar');
+    const subtitulo = document.getElementById('subtitulo');
+    const caixaErro = document.getElementById('erro');
+    const btnEntrar = document.getElementById('btn-entrar');
+    const btnRegistrar = document.getElementById('btn-registrar');
+
+    function alternarAba(modo) {
+      caixaErro.hidden = true;
+      const registrando = modo === 'registrar';
+      tabEntrar.classList.toggle('ativa', !registrando);
+      tabRegistrar.classList.toggle('ativa', registrando);
+      formLogin.hidden = registrando;
+      formRegistrar.hidden = !registrando;
+      subtitulo.textContent = registrando
+        ? 'Crie um usuário operador para acessar o sistema.'
+        : 'Entre para gerenciar camas e reservas.';
+    }
+
+    tabEntrar.addEventListener('click', () => alternarAba('entrar'));
+    tabRegistrar.addEventListener('click', () => alternarAba('registrar'));
+
+    async function autenticar(login, senha) {
+      const res = await chamar('auth', {
+        metodo: 'POST',
+        params: { acao: 'login' },
+        corpo: { login, senha },
+      });
+      if (!res || !res.usuario || !res.usuario.nome) {
+        throw new Error('Sessão inválida retornada pelo servidor.');
+      }
+      window.location.replace('painel.html');
+    }
+
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      caixaErro.hidden = true;
+      btnEntrar.disabled = true;
+      try {
+        await autenticar(
+          document.getElementById('login').value,
+          document.getElementById('senha').value
+        );
+      } catch (err) {
+        caixaErro.textContent = err.message;
+        caixaErro.hidden = false;
+        btnEntrar.disabled = false;
+      }
+    });
+
+    formRegistrar.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      caixaErro.hidden = true;
+      btnRegistrar.disabled = true;
+
+      const nome = document.getElementById('reg-nome').value;
+      const login = document.getElementById('reg-login').value;
+      const senha = document.getElementById('reg-senha').value;
+
+      try {
+        await chamar('auth', {
+          metodo: 'POST',
+          params: { acao: 'registrar' },
+          corpo: { nome, login, senha },
+        });
+        await autenticar(login, senha);
+      } catch (err) {
+        caixaErro.textContent = err.message;
+        caixaErro.hidden = false;
+        btnRegistrar.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

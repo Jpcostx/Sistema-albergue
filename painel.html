@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Albergue — Painel</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <span class="titulo">🛏️ Minimundo Albergue</span>
+    <span class="espaco"></span>
+    <span class="usuario" id="nome-usuario"></span>
+    <button class="btn pequeno" id="sair" type="button">Sair</button>
+  </div>
+
+  <nav class="abas" id="abas">
+    <button class="aba" data-visao="agendamentos">Agendamentos</button>
+    <button class="aba" data-visao="pagamentos">Pagamentos</button>
+    <button class="aba" data-visao="camas">Vagas e Disponibilidade</button>
+    <button class="aba" data-visao="quartos">Quartos</button>
+    <button class="aba" data-visao="clientes">Clientes</button>
+  </nav>
+
+  <main id="conteudo"></main>
+  <div id="modal-area"></div>
+  <div id="toasts"></div>
+
+  <script src="assets/api.js"></script>
+  <script src="assets/painel.js"></script>
+</body>
+</html>
